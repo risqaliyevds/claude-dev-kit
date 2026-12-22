@@ -145,7 +145,7 @@ if grep -q "uninstall" "$LOG"; then echo "apply removed something without asking
 if grep -q "install ecc@ecc" "$LOG"; then echo "apply installed the retired ECC plugin"; exit 1; fi
 [ ! -f "$CFG/rules/ecc/common/performance.md" ] || { echo "stale rule still loading"; exit 1; }
 [ -f "$CFG/rules/ecc/common/security.md" ] || { echo "rules not refreshed"; exit 1; }
-[ "$(jq -r .model "$CFG/settings.json")" = "opusplan" ] || { echo "model routing not applied"; exit 1; }
+[ "$(jq -r .model "$CFG/settings.json")" = "claude-opus-5-6" ] || { echo "model routing not applied"; exit 1; }
 [ "$(jq -r .theme "$CFG/settings.json")" = "dark" ] || { echo "lost an unrelated setting"; exit 1; }
 has "claude plugin uninstall ecc@ecc --scope user"
 

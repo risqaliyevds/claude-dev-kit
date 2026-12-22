@@ -28,7 +28,7 @@ You are in planning mode — research and design only. Do NOT write implementati
    - Ask me to comment on any part of the page or pick an option on a card. Read my comments (ArtifactComments), update `PLAN.md`, republish, and repeat until I approve. `PLAN.md` stays the source of truth; the page is its view.
    - The page is private, but its text is uploaded to claude.ai. If the plan names secrets or confidential customer details, keep it in the terminal.
    - Without the Artifact tool, write the same page to `tmp/plans/<slug>.html`, open it (`start` / `open` / `xdg-open`), and take my feedback in chat.
-7. End by asking me to confirm the plan. Implementation then runs without interruptions (on Sonnet 5.5 under the kit's `opusplan` routing): ask me again only for a product decision the plan did not settle. Keep `TASKS.md` current: check off each item as it lands. When it is done, offer `/core:ship` instead of asking me to review the diff.
+7. End by asking me to confirm the plan. Implementation then runs without interruptions: ask me again only for a product decision the plan did not settle. Keep `TASKS.md` current: check off each item as it lands. When it is done, offer `/core:ship` instead of asking me to review the diff.
 
 Keep the plan tight enough that a mid-level engineer — or a smaller model — could execute it without asking questions.
 

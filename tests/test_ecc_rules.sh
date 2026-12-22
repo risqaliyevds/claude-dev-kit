@@ -45,9 +45,9 @@ done
 # mapped to what the kit ships, or the model goes looking for them.
 grep -q "core:code-reviewer" "$DST/00-precedence.md" || { echo "precedence rule lacks the ECC-agent mapping"; exit 1; }
 grep -q "Ponytail" "$DST/00-precedence.md" || { echo "precedence rule lacks Ponytail clause"; exit 1; }
-# Model policy: Opus 5.5 everywhere except coding (Sonnet 5.5), never Haiku.
+# Model policy: Opus 5.6 everywhere, coding included, never a smaller tier.
 # It must live in the generated file, or every re-run of the script erases it.
-for want in "Model policy" "claude-opus-5-5" "claude-sonnet-5-5" "Never pick Haiku"; do
+for want in "Model policy" "claude-opus-5-6" "coding included" "Never pick Sonnet, Haiku or Fable"; do
   grep -q "$want" "$DST/00-precedence.md" || { echo "precedence rule lacks model policy: $want"; exit 1; }
 done
 

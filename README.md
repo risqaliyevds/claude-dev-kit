@@ -70,7 +70,7 @@ install.sh (once) and /core:init-dev-kit (any time) → sync-machine.sh
 ├─ plugins (user scope) core@dev-kit, ponytail, pyright-lsp (installed/enabled/updated)
 ├─ npm                  pyright, ui-ux-pro-max-cli (+ uipro init → UI/UX Pro Max skill), gnhf
 ├─ ecc-rules.sh         → ~/.claude/rules/ecc/     (common security+git, python, dart, + precedence rule)
-├─ model-routing.sh     → ~/.claude/settings.json  (Opus 5.5 everywhere, Sonnet 5.5 codes)
+├─ model-routing.sh     → ~/.claude/settings.json  (Opus 5.6 everywhere)
 ├─ statusline/setup.sh  → ~/.claude/statusline.py + settings.statusLine
 └─ reports, never removes: retired ecc@ecc, project-scope copies of kit plugins,
                           user-level skills from outside the kit
@@ -226,7 +226,7 @@ Setup notes:
 | `/core:release <version>` | skill (manual only) | Moves `[Unreleased]` under a version heading, bumps version, commits, tags |
 | `/core:commit` | skill (manual only) | Conventional Commits workflow; checks the changelog first |
 | `/core:new-project` | skill (manual only) | Bootstraps CHANGELOG.md, CLAUDE.md, `.claude/settings.json`, `.gitignore` in a fresh repo |
-| `/core:plan <task>` | skill (manual, runs on Opus 5.5) | Deep research + implementation plan on the strong model, shown as an interactive page you comment on; code gets written only after you confirm |
+| `/core:plan <task>` | skill (manual, runs on Opus 5.6) | Deep research + implementation plan on the strong model, shown as an interactive page you comment on; code gets written only after you confirm |
 | `/core:ship [intent]` | skill (auto + manual) | Pipeline from "done" to a verified PR: intent, rebase, fresh-context review with auto-fixes, tests + end-to-end evidence, docs + changelog, push, CI babysitting, risk level. Runs only when asked; never merges |
 | `/core:firstmate <direction>` | skill (manual only) | Splits directions into tasks and runs up to 3 background crewmates (`claude --bg -w`), each shipping its own PR; reports task → PR → risk |
 | `/core:overnight <objective>` | skill (manual only) | Long unattended gnhf loop toward a checkable goal, capped and isolated; `review` summarizes the run in the morning |
@@ -241,14 +241,14 @@ Setup notes:
 | `ai-engineer` | skill (background) | Conventions for LLM/agent code (keys, retries, structured output, evals) |
 | `fastapi` | skill (background) | FastAPI/Python backend rules: async SQLAlchemy 2.x, Pydantic v2, layered architecture |
 | `flutter` | skill (background) | Flutter/Dart rules: Material 3, one state-management approach, go_router, widget/golden tests |
-| `code-reviewer` | subagent (Opus 5.5) | Adversarial review in a fresh context against the stated intent: traces inputs, checks tests have a real oracle, tags findings auto-fix / ask-user, returns a risk level |
-| `researcher` | subagent (Opus 5.5) | Heavy investigation in an isolated context; returns a concise brief instead of flooding your session |
+| `code-reviewer` | subagent (Opus 5.6) | Adversarial review in a fresh context against the stated intent: traces inputs, checks tests have a real oracle, tags findings auto-fix / ask-user, returns a risk level |
+| `researcher` | subagent (Opus 5.6) | Heavy investigation in an isolated context; returns a concise brief instead of flooding your session |
 | auto-format | hook | Runs project-local Prettier on every file Claude writes/edits (no-op if absent) |
 | scaffold | hook | SessionStart: creates any missing standard project file in every git repo (create-if-missing; plugin repos skipped) |
 | status line | script + hook | Rate-limit status line (model, live effort level, context %, 5-hour 📊, weekly 📅 and weekly-Fable 🔮 usage % with reset countdowns; plain numbers, no gauges); installed at user scope by `install.sh` and self-healed every session by the SessionStart hook |
 | ECC rules installer | script | `plugins/core/scripts/ecc-rules.sh` copies ECC's security + git rules and the python/dart packs to `~/.claude/rules/ecc/` (removing anything else a previous run left) and writes the precedence rule (Ponytail ladder, ECC-name mapping, model policy) |
 | machine sync | script | `plugins/core/scripts/sync-machine.sh` brings a machine up to the kit: marketplaces, kit plugins at user scope, pyright + UI/UX Pro Max + gnhf, ECC rules, model routing, status line. Idempotent; `--check` reports drift and changes nothing; the retired `ecc@ecc` plugin and project-scope duplicates are reported as `REMOVE` lines, and user-level skills from outside the kit as `INFO`, never removed. Run by `install.sh` and `/core:init-dev-kit` |
-| model routing | script | `plugins/core/scripts/model-routing.sh` pins Opus 5.5 for everything except coding (Sonnet 5.5) in `~/.claude/settings.json`; run by `sync-machine.sh` (`install.sh`, `/core:init-dev-kit`) |
+| model routing | script | `plugins/core/scripts/model-routing.sh` pins Opus 5.6 for everything in `~/.claude/settings.json`; run by `sync-machine.sh` (`install.sh`, `/core:init-dev-kit`) |
 
 ### grill-me in English + Uzbek
 
@@ -342,30 +342,24 @@ before writing UI code, so this kit no longer ships a `ui-ux` skill.
 
 ## Model routing
 
-**Opus 5.5 for everything except coding, which runs on Sonnet 5.5 — all at
-effort `high`.** `install.sh` and `/core:init-dev-kit` pin it at user scope
-with `plugins/core/scripts/model-routing.sh` (merges into
+**Opus 5.6 for everything, coding included, at effort `high`.** `install.sh`
+and `/core:init-dev-kit` pin it at user scope with
+`plugins/core/scripts/model-routing.sh` (merges into
 `~/.claude/settings.json`, keeps every other key); the project template
-carries the same routing as aliases (`opusplan` / `opus`).
+carries the same routing as the alias `opus`.
 
-| Who | Model | Set by |
-|---|---|---|
-| Main thread in Plan Mode | **Opus 5.5** | `"model": "opusplan"` |
-| Main thread executing — coding | **Sonnet 5.5** | `"model": "opusplan"` |
-| Advisor (Sonnet consults it mid-task) | **Opus 5.5** | `advisorModel` |
-| `/core:plan`, `researcher`, `code-reviewer` | **Opus 5.5** | `model: opus` frontmatter |
-| Every other subagent (built-in, other plugins, workflows) — even one whose frontmatter says `sonnet` | **Opus 5.5** | `CLAUDE_CODE_SUBAGENT_MODEL` |
-| Anything asking for the `haiku` alias | **Opus 5.5** | `ANTHROPIC_DEFAULT_HAIKU_MODEL` |
+| Who | Set by |
+|---|---|
+| Main thread | `model` |
+| Advisor | `advisorModel` |
+| `/core:plan`, `researcher`, `code-reviewer` | `model: opus` frontmatter |
+| Every other subagent (built-in, other plugins, workflows) — even one whose frontmatter says `sonnet` | `CLAUDE_CODE_SUBAGENT_MODEL` |
+| Anything asking for the `opus`, `sonnet` or `haiku` alias, and projects that still say `opusplan` | `ANTHROPIC_DEFAULT_{OPUS,SONNET,HAIKU}_MODEL` |
 
-`ANTHROPIC_DEFAULT_OPUS_MODEL` / `_SONNET_MODEL` pin the aliases to
-`claude-opus-5-5` / `claude-sonnet-5-5`, so the template's aliases and any
-`model: opus` agent resolve to 5.5. The same policy is stated to the model in
+The same policy is stated to the model in
 `~/.claude/rules/ecc/00-precedence.md`, so a rule's or plugin's tier hint
 never picks a cheaper model.
 
-`opusplan` uses Opus only while the session is in Plan Mode — every other
-main-thread turn (questions, reviews, git) runs on Sonnet. For a mostly
-non-coding session, `/model opus`; `/model opusplan` returns to the hybrid.
 `/model fable` puts one hard, long-running task on **Fable 5.1** (Claude Code
 re-runs a classifier-flagged request on Opus and continues there — so never
 remap `ANTHROPIC_DEFAULT_OPUS_MODEL` to Fable).
@@ -379,7 +373,7 @@ in a prompt requests one-off deeper reasoning.
 ## Status line
 
 ```
-🧠 Model: Opus 5.5 • high • CTX: 53% (1M) • 📊 HL: 12% ↻ 2h 10m • 📅 WL: 85% ↻ 2d 3h • 🔮 WLF: 7% ↻ 2d 3h
+🧠 Model: Opus 5.6 • high • CTX: 53% (1M) • 📊 HL: 12% ↻ 2h 10m • 📅 WL: 85% ↻ 2d 3h • 🔮 WLF: 7% ↻ 2d 3h
 ```
 
 | Segment | Meaning | Source |

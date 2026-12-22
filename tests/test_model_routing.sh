@@ -1,6 +1,5 @@
 #!/usr/bin/env sh
-# Model routing contract: Opus 5.5 for everything except coding, which runs on
-# Sonnet 5.5. Covers scripts/model-routing.sh (user-scope settings, sandboxed
+# Model routing contract: Opus 5.6 for everything, coding included. Covers scripts/model-routing.sh (user-scope settings, sandboxed
 # via CLAUDE_CONFIG_DIR) and the routing the kit ships in its own files.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -8,9 +7,9 @@ SCRIPT="$ROOT/plugins/core/scripts/model-routing.sh"
 
 # 1. Shipped files: the project template routes via aliases (they resolve
 #    through the user-scope pins), and every kit agent/skill that pins a model
-#    pins Opus — a reviewer on `inherit` would drop to Sonnet while coding.
-grep -q '"model": "opusplan"' "$ROOT/plugins/core/skills/new-project/templates/settings.json" ||
-  { echo "template lost model: opusplan"; exit 1; }
+#    pins Opus — a reviewer on `inherit` would follow a /model choice.
+grep -q '"model": "opus"' "$ROOT/plugins/core/skills/new-project/templates/settings.json" ||
+  { echo "template lost model: opus"; exit 1; }
 grep -q '"advisorModel": "opus"' "$ROOT/plugins/core/skills/new-project/templates/settings.json" ||
   { echo "template lost advisorModel: opus"; exit 1; }
 for f in agents/researcher.md agents/code-reviewer.md skills/plan/SKILL.md; do
@@ -39,12 +38,12 @@ SETTINGS="$CLAUDE_CONFIG_DIR/settings.json"
 get() { jq -r "$1" "$SETTINGS"; }
 
 routed() {
-  [ "$(get .model)" = "opusplan" ] || { echo "model is $(get .model)"; return 1; }
-  [ "$(get .advisorModel)" = "claude-opus-5-5" ] || { echo "advisorModel is $(get .advisorModel)"; return 1; }
-  [ "$(get .env.ANTHROPIC_DEFAULT_OPUS_MODEL)" = "claude-opus-5-5" ] || { echo "opus alias not pinned"; return 1; }
-  [ "$(get .env.ANTHROPIC_DEFAULT_SONNET_MODEL)" = "claude-sonnet-5-5" ] || { echo "coding is not on Sonnet 5.5"; return 1; }
-  [ "$(get .env.ANTHROPIC_DEFAULT_HAIKU_MODEL)" = "claude-opus-5-5" ] || { echo "haiku alias not mapped to Opus"; return 1; }
-  [ "$(get .env.CLAUDE_CODE_SUBAGENT_MODEL)" = "claude-opus-5-5" ] || { echo "subagents not on Opus"; return 1; }
+  [ "$(get .model)" = "claude-opus-5-6" ] || { echo "model is $(get .model)"; return 1; }
+  [ "$(get .advisorModel)" = "claude-opus-5-6" ] || { echo "advisorModel is $(get .advisorModel)"; return 1; }
+  [ "$(get .env.ANTHROPIC_DEFAULT_OPUS_MODEL)" = "claude-opus-5-6" ] || { echo "opus alias not pinned"; return 1; }
+  [ "$(get .env.ANTHROPIC_DEFAULT_SONNET_MODEL)" = "claude-opus-5-6" ] || { echo "sonnet alias not mapped to Opus"; return 1; }
+  [ "$(get .env.ANTHROPIC_DEFAULT_HAIKU_MODEL)" = "claude-opus-5-6" ] || { echo "haiku alias not mapped to Opus"; return 1; }
+  [ "$(get .env.CLAUDE_CODE_SUBAGENT_MODEL)" = "claude-opus-5-6" ] || { echo "subagents not on Opus"; return 1; }
   [ "$(get .effortLevel)" = "high" ] || { echo "effortLevel is $(get .effortLevel), want high"; return 1; }
 }
 
@@ -54,15 +53,15 @@ sh "$SCRIPT" >/dev/null
 routed
 [ "$(get 'has("modelSettings")')" = "false" ] || { echo "created a modelSettings key"; exit 1; }
 
-# 3. Existing settings: routing keys are overwritten (an old all-Opus remap of
-#    the sonnet alias is fixed; xhigh effort — top-level or per-model, which
+# 3. Existing settings: routing keys are overwritten (an old Opus 5.5 and
+#    Sonnet 5.5 routing is replaced; xhigh effort — top-level or per-model, which
 #    would silently beat the top-level value — drops to high), every unrelated
 #    key and env var survives.
 cat >"$SETTINGS" <<'EOF'
 {"model": "claude-opus-5-5", "effortLevel": "xhigh",
  "modelSettings": {"claude-opus-5-5": {"effortLevel": "xhigh", "keep": 1}},
  "statusLine": {"type": "command", "command": "my-own"},
- "env": {"FOO": "bar", "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-opus-5-5"}}
+ "env": {"FOO": "bar", "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5"}}
 EOF
 sh "$SCRIPT" >/dev/null
 routed

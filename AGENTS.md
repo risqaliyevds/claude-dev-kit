@@ -52,8 +52,8 @@ available in every project.
     (~45k always-on tokens). Plugins cannot ship rules, so the machine sync
     runs it.
   - `scripts/model-routing.sh` — pins model routing in
-    `~/.claude/settings.json`: Opus 5.5 for everything except coding, which
-    runs on Sonnet 5.5 (`opusplan` + alias pins + `CLAUDE_CODE_SUBAGENT_MODEL`),
+    `~/.claude/settings.json`: Opus 5.6 for everything, coding
+    included (`model` + alias pins + `CLAUDE_CODE_SUBAGENT_MODEL`),
     effort `high`. Run by the machine sync, never per session (it would undo
     `/model` and `/effort`).
   - `scripts/sync-machine.sh` — the single source of machine setup:

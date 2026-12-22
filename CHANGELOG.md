@@ -190,6 +190,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This repo has no
   Windows/autocrlf checkouts.
 
 ### Changed
+- Model routing: Opus 5.6 for everything, coding included; before, Opus 5.5 with
+  Sonnet 5.5 for coding. The `sonnet` alias now means Opus 5.6, so projects
+  that still say `opusplan` follow without an edit.
 - Lean by default: the kit no longer installs the `ecc@ecc` plugin. Its 387
   skills and 68 agent descriptions cost ~45k tokens in every session, and the
   overflow past the 1% skill-listing budget hid the descriptions of the kit's
